@@ -1,209 +1,229 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Decomposição Vetorial no Plano Inclinado</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(135deg, #1e3c72, #2a5298);
-    color: #333; line-height: 1.6; padding: 20px;
-  }
-  header { text-align: center; color: #fff; margin-bottom: 30px; }
-  header h1 { font-size: 2rem; margin-bottom: 8px; }
-  header p { opacity: 0.9; }
-  .container {
-    max-width: 1100px; margin: 0 auto;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
-  }
-  .card {
-    background: #fff; border-radius: 16px; padding: 24px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-  }
-  .full { grid-column: 1 / -1; }
-  h2 { color: #2a5298; margin-bottom: 14px; font-size: 1.3rem; }
-  canvas {
-    width: 100%; background: #f0f4ff; border-radius: 12px;
-    border: 2px solid #d0d8f0;
-  }
-  .control { margin-bottom: 18px; }
-  .control label {
-    display: flex; justify-content: space-between;
-    font-weight: 600; margin-bottom: 6px; color: #2a5298;
-  }
-  input[type="range"] {
-    width: 100%; height: 6px; border-radius: 5px;
-    background: #d0d8f0; outline: none; -webkit-appearance: none;
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 20px; height: 20px;
-    border-radius: 50%; background: #2a5298; cursor: pointer;
-  }
-  .results { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .result-box {
-    background: #f0f4ff; border-left: 5px solid #2a5298;
-    padding: 12px; border-radius: 8px;
-  }
-  .result-box .name { font-size: 0.85rem; color: #555; }
-  .result-box .val { font-size: 1.3rem; font-weight: 700; color: #1e3c72; }
-  .formula {
-    background: #1e3c72; color: #fff; padding: 14px; border-radius: 10px;
-    margin: 10px 0; font-family: 'Courier New', monospace; overflow-x: auto;
-  }
-  .formula span { color: #ffd54f; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
-  .legend div { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
-  .dot { width: 16px; height: 4px; border-radius: 2px; }
-  .explain p { margin-bottom: 10px; }
-  .explain b { color: #2a5298; }
-  @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071a33">
+  <title>Eletricidade Interativa | Escola Ferrúcio Chiaratti</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #061426;
+      --surface: #0b203c;
+      --surface-2: #102b4e;
+      --text: #f5f9ff;
+      --muted: #b8c9dc;
+      --accent: #45d9ff;
+      --accent-2: #ffd166;
+      --line: rgba(255, 255, 255, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 14px clamp(14px, 3vw, 38px);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(69, 217, 255, .18), transparent 34%),
+        linear-gradient(120deg, #071a33, #0b2342);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .28);
+    }
+
+    .brand {
+      min-width: max-content;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      letter-spacing: .01em;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex: 1;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px;
+      scrollbar-width: thin;
+    }
+
+    .tab {
+      flex: 1 0 max-content;
+      min-width: 165px;
+      padding: 11px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .055);
+      color: var(--muted);
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+    }
+
+    .tab:hover {
+      transform: translateY(-1px);
+      color: var(--text);
+      border-color: rgba(69, 217, 255, .45);
+    }
+
+    .tab[aria-selected="true"] {
+      color: #03111f;
+      background: linear-gradient(135deg, var(--accent), #8eeaff);
+      border-color: transparent;
+      box-shadow: 0 5px 18px rgba(69, 217, 255, .2);
+    }
+
+    main {
+      position: relative;
+      min-height: 0;
+      background: #fff;
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity .18s ease;
+    }
+
+    .panel.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        display: block;
+        padding: 10px;
+      }
+
+      .brand {
+        margin: 0 4px 9px;
+      }
+
+      .brand span { display: none; }
+      .tab { min-width: 145px; padding: 9px 12px; font-size: .82rem; }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <h1>⚛️ Decomposição Vetorial no Plano Inclinado</h1>
-  <p>Física do Ensino Médio — Forças e suas componentes</p>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h2>🎮 Simulação Interativa</h2>
-    <canvas id="canvas" width="500" height="400"></canvas>
-    <div class="legend">
-      <div><span class="dot" style="background:#e74c3c"></span> Peso (P)</div>
-      <div><span class="dot" style="background:#27ae60"></span> Px (paralela)</div>
-      <div><span class="dot" style="background:#2980b9"></span> Py (perpendicular)</div>
-      <div><span class="dot" style="background:#8e44ad"></span> Normal (N)</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>⚙️ Ajustes</h2>
-    <div class="control">
-      <label>Ângulo de inclinação (θ) <span id="angVal">30°</span></label>
-      <input type="range" id="angle" min="0" max="90" value="30">
-    </div>
-    <div class="control">
-      <label>Massa do objeto (m) <span id="massVal">2 kg</span></label>
-      <input type="range" id="mass" min="0.5" max="20" step="0.5" value="2">
-    </div>
-    <div class="control">
-      <label>Gravidade (g) <span id="gravVal">9,8 m/s²</span></label>
-      <input type="range" id="grav" min="1" max="20" step="0.1" value="9.8">
+  <header>
+    <div class="brand">
+      <strong>⚡ Eletricidade Interativa</strong>
+      <span>Escola Ferrúcio Chiaratti</span>
     </div>
 
-    <h2 style="margin-top:20px">📊 Resultados</h2>
-    <div class="results">
-      <div class="result-box"><div class="name">Peso (P = m·g)</div><div class="val" id="rP">—</div></div>
-      <div class="result-box"><div class="name">Px = P·sen(θ)</div><div class="val" id="rPx">—</div></div>
-      <div class="result-box"><div class="name">Py = P·cos(θ)</div><div class="val" id="rPy">—</div></div>
-      <div class="result-box"><div class="name">Normal (N = Py)</div><div class="val" id="rN">—</div></div>
-    </div>
-  </div>
+    <nav class="tabs" role="tablist" aria-label="Conteúdos de eletricidade">
+      <button class="tab" id="tab-historia" role="tab" aria-selected="true" aria-controls="historia" data-tab="historia">
+        Corrente e resistores
+      </button>
+      <button class="tab" id="tab-simulador" role="tab" aria-selected="false" aria-controls="simulador" data-tab="simulador" tabindex="-1">
+        Simulador de circuitos
+      </button>
+      <button class="tab" id="tab-forca" role="tab" aria-selected="false" aria-controls="forca" data-tab="forca" tabindex="-1">
+        Força elétrica
+      </button>
+    </nav>
+  </header>
 
-  <div class="card full explain">
-    <h2>📖 Como funciona o cálculo</h2>
-    <p>Quando um objeto está sobre um <b>plano inclinado</b>, a força <b>peso (P)</b> aponta sempre para baixo. Para estudar o movimento, decompomos esse peso em duas componentes:</p>
-    <div class="formula">P = m × g <span>(força peso)</span></div>
-    <div class="formula">Px = P × sen(θ) <span>(paralela ao plano — puxa o objeto ladeira abaixo)</span></div>
-    <div class="formula">Py = P × cos(θ) <span>(perpendicular — pressiona contra a superfície)</span></div>
-    <div class="formula">N = Py = P × cos(θ) <span>(força Normal, reação do plano)</span></div>
-    <p>📐 Quanto <b>maior o ângulo θ</b>, maior a componente <b>Px</b> e menor a <b>Py</b> (e a Normal).</p>
-    <p>💡 <b>Experimente:</b> mova os controles e veja tudo mudar em tempo real!</p>
-  </div>
-</div>
+  <main>
+    <section class="panel active" id="historia" role="tabpanel" aria-labelledby="tab-historia">
+      <iframe src="corrente-eletrica-resistores-historia.html" title="Corrente elétrica e associação de resistores"></iframe>
+    </section>
+    <section class="panel" id="simulador" role="tabpanel" aria-labelledby="tab-simulador" hidden>
+      <iframe data-src="corrente-resistores-simulador-animado.html" title="Simulador animado de circuitos"></iframe>
+    </section>
+    <section class="panel" id="forca" role="tabpanel" aria-labelledby="tab-forca" hidden>
+      <iframe data-src="forca-eletrica-ferrucio.html" title="Força elétrica interativa"></iframe>
+    </section>
+  </main>
 
-<script>
-window.onload = function() {
-  const canvas = document.getElementById('canvas');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  const angleEl = document.getElementById('angle');
-  const massEl = document.getElementById('mass');
-  const gravEl = document.getElementById('grav');
+  <script>
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panels = [...document.querySelectorAll('[role="tabpanel"]')];
 
-  function arrow(x1, y1, x2, y2, color, label) {
-    const headlen = 10;
-    const ang = Math.atan2(y2 - y1, x2 - x1);
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headlen * Math.cos(ang - Math.PI/6), y2 - headlen * Math.sin(ang - Math.PI/6));
-    ctx.lineTo(x2 - headlen * Math.cos(ang + Math.PI/6), y2 - headlen * Math.sin(ang + Math.PI/6));
-    ctx.closePath(); ctx.fill();
-    if (label) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.fillRect(x2 + 4, y2 - 12, 26, 16);
-      ctx.fillStyle = color; ctx.font = 'bold 14px Arial';
-      ctx.fillText(label, x2 + 6, y2);
-      ctx.restore();
+    function openTab(id, updateHash = true) {
+      const selected = tabs.find(tab => tab.dataset.tab === id) || tabs[0];
+
+      tabs.forEach(tab => {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', active);
+        tab.tabIndex = active ? 0 : -1;
+      });
+
+      panels.forEach(panel => {
+        const active = panel.id === selected.dataset.tab;
+        panel.hidden = !active;
+        panel.classList.toggle('active', active);
+
+        if (active) {
+          const frame = panel.querySelector('iframe[data-src]');
+          if (frame) {
+            frame.src = frame.dataset.src;
+            frame.removeAttribute('data-src');
+          }
+        }
+      });
+
+      if (updateHash) history.replaceState(null, '', `#${selected.dataset.tab}`);
     }
-  }
 
-  function draw() {
-    const theta = parseFloat(angleEl.value);
-    const m = parseFloat(massEl.value);
-    const g = parseFloat(gravEl.value);
-    const rad = theta * Math.PI / 180;
-    const P = m * g, Px = P * Math.sin(rad), Py = P * Math.cos(rad);
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => openTab(tab.dataset.tab));
+      tab.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = tabs.length - 1;
+        tabs[next].focus();
+        openTab(tabs[next].dataset.tab);
+      });
+    });
 
-    document.getElementById('angVal').textContent = theta + '°';
-    document.getElementById('massVal').textContent = m + ' kg';
-    document.getElementById('gravVal').textContent = g.toFixed(1).replace('.', ',') + ' m/s²';
-    document.getElementById('rP').textContent = P.toFixed(1).replace('.', ',') + ' N';
-    document.getElementById('rPx').textContent = Px.toFixed(1).replace('.', ',') + ' N';
-    document.getElementById('rPy').textContent = Py.toFixed(1).replace('.', ',') + ' N';
-    document.getElementById('rN').textContent = Py.toFixed(1).replace('.', ',') + ' N';
-
-    ctx.clearRect(0, 0, W, H);
-
-    const baseY = 350, baseX0 = 50, baseLen = 380;
-    const maxHeight = baseY - 40;
-    const rawHeight = baseLen * Math.tan(rad);
-    const planeHeight = Math.min(rawHeight, maxHeight);
-    const effLen = (rawHeight > maxHeight && Math.tan(rad) > 0) ? planeHeight / Math.tan(rad) : baseLen;
-    const topY = baseY - planeHeight;
-
-    ctx.fillStyle = '#cdd9f0'; ctx.strokeStyle = '#2a5298'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(baseX0, baseY);
-    ctx.lineTo(baseX0 + effLen, baseY);
-    ctx.lineTo(baseX0, topY);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#1e3c72'; ctx.font = '14px Arial';
-    ctx.fillText('θ = ' + theta + '°', baseX0 + effLen - 70, baseY - 8);
-
-    const t = 0.5;
-    const bx = baseX0 + effLen * (1 - t);
-    const by = baseY - planeHeight * (1 - t);
-
-    const blockSize = 26;
-    ctx.save();
-    ctx.translate(bx, by); ctx.rotate(-rad);
-    ctx.fillStyle = '#f39c12'; ctx.strokeStyle = '#b9770e';
-    ctx.fillRect(-blockSize/2, -blockSize, blockSize, blockSize);
-    ctx.strokeRect(-blockSize/2, -blockSize, blockSize, blockSize);
-    ctx.restore();
-
-    const cx = bx, cy = by - 13;
-    const maxVectorPx = 90;
-    const scale = P > 0 ? maxVectorPx / P : 0;
-    const ux = Math.cos(rad), uy = Math.sin(rad);
-    const px_ = Math.sin(rad), py_ = -Math.cos(rad);
-
-    arrow(cx, cy, cx, cy + P * scale, '#e74c3c', 'P');
-    arrow(cx, cy, cx + ux * Px * scale, cy + uy * Px * scale, '#27ae60', 'Px');
-    arrow(cx, cy, cx - px_ * Py * scale, cy + py_ * Py * scale, '#2980b9', 'Py');
-    arrow(cx, cy, cx + px_ * Py * scale, cy - py_ * Py * scale, '#8e44ad', 'N');
-  }
-
-  [angleEl, massEl, gravEl].forEach(el => el.addEventListener('input', draw));
-  draw();
-};
-</script>
+    window.addEventListener('hashchange', () => openTab(location.hash.slice(1), false));
+    openTab(location.hash.slice(1) || 'historia', false);
+  </script>
 </body>
 </html>
