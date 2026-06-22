@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrente Elétrica e Resistores - Simulador Interativo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a2f;
+      --card2: #1a2544;
+      --txt: #e6edf7;
+      --muted: #9fb1cc;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--txt);
+      background: linear-gradient(180deg, #070b16, #0f172a);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 16px 30px;
+    }
+
+    .card {
+      background: rgba(18, 26, 47, 0.9);
+      border: 1px solid #304266;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #7dd3fc;
+      font-size: 1.8rem;
+    }
+    h2 { margin: 0 0 10px; color: #bae6fd; font-size: 1.2rem; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: #c5d6ef;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input[type="number"], input[type="range"], select {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    input[type="number"], select {
+      background: var(--card2);
+      border: 1px solid #435b87;
+      color: var(--txt);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    button {
+      background: #0891b2;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #06b6d4; }
+
+    .result {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px dashed #4ea8de;
+      background: #0d162e;
+    }
+
+    .formula {
+      background: #0d162e;
+      border: 1px solid #334d79;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .timeline-item {
+      border-left: 3px solid #38bdf8;
+      padding: 8px 0 8px 10px;
+      margin: 6px 0;
+      background: rgba(11, 22, 46, 0.45);
+      border-radius: 6px;
+    }
+
+    .timeline-item strong {
+      display: inline-block;
+      min-width: 62px;
+      color: #7dd3fc;
+    }
+
+    canvas {
+      width: 100%;
+      background: #050a15;
+      border: 1px solid #354f79;
+      border-radius: 10px;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <h1>Corrente Elétrica e Associação de Resistores</h1>
+      <p><strong>Simulador interativo para Ensino Médio</strong> — com foco em circuitos e contexto histórico da eletricidade.</p>
+      <p class="muted">Estude Lei de Ohm, série/paralelo, potência dissipada e os cientistas que construíram esses conceitos.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1) Conceitos fundamentais</h2>
+        <p><strong>Corrente elétrica (I)</strong> é o fluxo de cargas elétricas em um condutor.</p>
+        <p><strong>Lei de Ohm:</strong> relaciona tensão, corrente e resistência.</p>
+        <div class="formula">
+          <strong>V = R · I</strong><br>
+          <span class="muted">V em volts (V), R em ohms (Ω), I em ampères (A)</span><br><br>
+          <strong>P = V · I = R · I² = V² / R</strong><br>
+          <span class="muted">P em watts (W)</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Simulador de circuito (série e paralelo)</h2>
+        <label for="tipo">Tipo de associação</label>
+        <select id="tipo">
+          <option value="serie">Série</option>
+          <option value="paralelo">Paralelo</option>
+        </select>
+
+        <label for="fonte">Tensão da fonte (V): <span id="fonteVal">12</span></label>
+        <input id="fonte" type="range" min="1" max="48" step="1" value="12">
+
+        <label for="r1">R1 (Ω): <span id="r1Val">10</span></label>
+        <input id="r1" type="range" min="1" max="100" step="1" value="10">
+
+        <label for="r2">R2 (Ω): <span id="r2Val">20</span></label>
+        <input id="r2" type="range" min="1" max="100" step="1" value="20">
+
+        <label for="r3">R3 (Ω): <span id="r3Val">30</span></label>
+        <input id="r3" type="range" min="1" max="100" step="1" value="30">
+
+        <canvas id="circuito" width="520" height="230"></canvas>
+        <div id="saida" class="result"></div>
+      </section>
+
+      <section class="card">
+        <h2>3) Linha do tempo histórica</h2>
+        <div class="timeline-item"><strong>1752</strong> Benjamin Franklin relaciona raios e eletricidade.</div>
+        <div class="timeline-item"><strong>1800</strong> Alessandro Volta cria a pilha elétrica.</div>
+        <div class="timeline-item"><strong>1820</strong> Oersted conecta eletricidade e magnetismo.</div>
+        <div class="timeline-item"><strong>1827</strong> Georg Ohm publica a Lei de Ohm.</div>
+        <div class="timeline-item"><strong>1831</strong> Faraday demonstra a indução eletromagnética.</div>
+        <div class="timeline-item"><strong>1880+</strong> Edison e Tesla impulsionam sistemas de energia elétrica.</div>
+
+        <label for="curiosidade">Escolha um cientista para revisar:</label>
+        <select id="curiosidade">
+          <option value="volta">Volta</option>
+          <option value="ohm">Ohm</option>
+          <option value="faraday">Faraday</option>
+          <option value="tesla">Tesla</option>
+        </select>
+        <button id="btnCuriosidade">Mostrar conceito histórico</button>
+        <div id="boxCuriosidade" class="result"></div>
+      </section>
+
+      <section class="card">
+        <h2>4) Quiz rápido (circuitos + história)</h2>
+        <div>
+          <p><strong>1.</strong> Em série, a corrente nos resistores é:</p>
+          <label><input type="radio" name="q1" value="a"> Diferente em cada resistor</label>
+          <label><input type="radio" name="q1" value="b"> A mesma em todos</label>
+        </div>
+        <div>
+          <p><strong>2.</strong> Em paralelo, a tensão em cada ramo ideal é:</p>
+          <label><input type="radio" name="q2" value="a"> Igual à da fonte</label>
+          <label><input type="radio" name="q2" value="b"> Zero</label>
+        </div>
+        <div>
+          <p><strong>3.</strong> Quem formulou a relação V = R·I?</p>
+          <label><input type="radio" name="q3" value="a"> Faraday</label>
+          <label><input type="radio" name="q3" value="b"> Ohm</label>
+        </div>
+        <button id="btnQuiz">Corrigir</button>
+        <div id="quizResult" class="result"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const tipo = document.getElementById("tipo");
+    const fonte = document.getElementById("fonte");
+    const r1 = document.getElementById("r1");
+    const r2 = document.getElementById("r2");
+    const r3 = document.getElementById("r3");
+    const fonteVal = document.getElementById("fonteVal");
+    const r1Val = document.getElementById("r1Val");
+    const r2Val = document.getElementById("r2Val");
+    const r3Val = document.getElementById("r3Val");
+    const saida = document.getElementById("saida");
+    const canvas = document.getElementById("circuito");
+    const ctx = canvas.getContext("2d");
+
+    function calcSerie(V, R1, R2, R3) {
+      const Req = R1 + R2 + R3;
+      const Itotal = V / Req;
+      return {
+        Req,
+        Itotal,
+        v1: Itotal * R1,
+        v2: Itotal * R2,
+        v3: Itotal * R3,
+        i1: Itotal,
+        i2: Itotal,
+        i3: Itotal,
+        pTotal: V * Itotal
+      };
+    }
+
+    function calcParalelo(V, R1, R2, R3) {
+      const invReq = (1 / R1) + (1 / R2) + (1 / R3);
+      const Req = 1 / invReq;
+      const i1 = V / R1;
+      const i2 = V / R2;
+      const i3 = V / R3;
+      const Itotal = i1 + i2 + i3;
+      return {
+        Req,
+        Itotal,
+        v1: V,
+        v2: V,
+        v3: V,
+        i1,
+        i2,
+        i3,
+        pTotal: V * Itotal
+      };
+    }
+
+    function linha(x1, y1, x2, y2) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function resistor(x, y, w, h, txt) {
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = "#e6edf7";
+      ctx.font = "12px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(txt, x + w / 2, y + h / 2 + 4);
+    }
+
+    function drawSerie() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#89a7d0";
+      ctx.lineWidth = 2;
+
+      linha(30, 115, 90, 115);
+      resistor(90, 100, 90, 30, "R1");
+      linha(180, 115, 230, 115);
+      resistor(230, 100, 90, 30, "R2");
+      linha(320, 115, 370, 115);
+      resistor(370, 100, 90, 30, "R3");
+      linha(460, 115, 490, 115);
+
+      linha(30, 115, 30, 190);
+      linha(490, 115, 490, 190);
+      linha(30, 190, 490, 190);
+
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillText("Fonte V", 30, 102);
+      ctx.fillStyle = "#e6edf7";
+      ctx.fillText("I (mesma em todos)", 260, 85);
+    }
+
+    function drawParalelo() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#89a7d0";
+      ctx.lineWidth = 2;
+
+      linha(60, 40, 60, 190);
+      linha(460, 40, 460, 190);
+
+      linha(60, 70, 150, 70);
+      resistor(150, 55, 130, 30, "R1");
+      linha(280, 70, 460, 70);
+
+      linha(60, 115, 150, 115);
+      resistor(150, 100, 130, 30, "R2");
+      linha(280, 115, 460, 115);
+
+      linha(60, 160, 150, 160);
+      resistor(150, 145, 130, 30, "R3");
+      linha(280, 160, 460, 160);
+
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillText("Fonte V", 60, 28);
+      ctx.fillStyle = "#e6edf7";
+      ctx.fillText("V igual em todos os ramos", 260, 28);
+    }
+
+    function updateSim() {
+      const V = Number(fonte.value);
+      const R1 = Number(r1.value);
+      const R2 = Number(r2.value);
+      const R3 = Number(r3.value);
+      const modo = tipo.value;
+
+      fonteVal.textContent = V;
+      r1Val.textContent = R1;
+      r2Val.textContent = R2;
+      r3Val.textContent = R3;
+
+      const dados = modo === "serie" ? calcSerie(V, R1, R2, R3) : calcParalelo(V, R1, R2, R3);
+      if (modo === "serie") drawSerie();
+      else drawParalelo();
+
+      const infoI = modo === "serie"
+        ? `I1 = I2 = I3 = ${dados.Itotal.toFixed(3)} A`
+        : `I1=${dados.i1.toFixed(3)} A, I2=${dados.i2.toFixed(3)} A, I3=${dados.i3.toFixed(3)} A`;
+
+      saida.innerHTML = `
+        <strong>Modo:</strong> ${modo}<br>
+        <strong>Req:</strong> ${dados.Req.toFixed(2)} Ω<br>
+        <strong>Corrente total:</strong> ${dados.Itotal.toFixed(3)} A<br>
+        <strong>Tensões:</strong> V1=${dados.v1.toFixed(2)} V, V2=${dados.v2.toFixed(2)} V, V3=${dados.v3.toFixed(2)} V<br>
+        <strong>Correntes nos resistores:</strong> ${infoI}<br>
+        <strong>Potência total:</strong> ${dados.pTotal.toFixed(2)} W
+      `;
+    }
+
+    [tipo, fonte, r1, r2, r3].forEach(el => el.addEventListener("input", updateSim));
+    updateSim();
+
+    const btnCuriosidade = document.getElementById("btnCuriosidade");
+    const curiosidade = document.getElementById("curiosidade");
+    const boxCuriosidade = document.getElementById("boxCuriosidade");
+
+    const historico = {
+      volta: "Volta inventou a pilha elétrica (1800), permitindo corrente contínua estável para experimentos.",
+      ohm: "Ohm mostrou matematicamente a relação entre tensão, corrente e resistência: V = R·I.",
+      faraday: "Faraday descobriu a indução eletromagnética, base de geradores e transformadores.",
+      tesla: "Tesla impulsionou sistemas de corrente alternada para transmissão eficiente de energia."
+    };
+
+    btnCuriosidade.addEventListener("click", () => {
+      const key = curiosidade.value;
+      boxCuriosidade.textContent = historico[key];
+    });
+    boxCuriosidade.textContent = historico.volta;
+
+    const respostas = { q1: "b", q2: "a", q3: "b" };
+    const btnQuiz = document.getElementById("btnQuiz");
+    const quizResult = document.getElementById("quizResult");
+
+    btnQuiz.addEventListener("click", () => {
+      let acertos = 0;
+      Object.keys(respostas).forEach((k) => {
+        const checked = document.querySelector(`input[name="${k}"]:checked`);
+        if (checked && checked.value === respostas[k]) acertos++;
+      });
+
+      const total = Object.keys(respostas).length;
+      const pct = Math.round((acertos / total) * 100);
+      const classe = pct >= 80 ? "ok" : (pct >= 50 ? "warn" : "bad");
+      quizResult.innerHTML = `<strong>Resultado:</strong> <span class="${classe}">${acertos}/${total} (${pct}%)</span>`;
+    });
+  </script>
+</body>
+</html>

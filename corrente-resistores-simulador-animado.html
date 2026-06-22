@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Animado - Corrente Elétrica e Resistores</title>
+  <style>
+    :root {
+      --bg: #0a0f1f;
+      --card: #131c33;
+      --card2: #1c2845;
+      --txt: #eaf1fb;
+      --muted: #9fb1cc;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      color: var(--txt);
+      background: radial-gradient(1200px 600px at 20% -10%, #16224a, transparent),
+                 linear-gradient(180deg, #060a14, #0d1426);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1150px; margin: 0 auto; padding: 24px 16px 40px; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(99,102,241,0.12));
+      border: 1px solid #2f4a78;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 2rem; color: #93e0ff; }
+    .badges { margin-top: 10px; }
+    .badge {
+      display: inline-block; padding: 4px 12px; margin: 3px 4px 0 0;
+      border-radius: 999px; font-size: 0.82rem;
+      background: rgba(56,189,248,0.12); border: 1px solid #2f4a78; color: #bfe6ff;
+    }
+
+    .card {
+      background: rgba(19, 28, 51, 0.92);
+      border: 1px solid #2c3e63;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    h2 { margin: 0 0 12px; color: #bae6fd; font-size: 1.25rem; }
+    h3 { margin: 0 0 8px; color: #cfe6ff; font-size: 1.02rem; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+
+    .grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+
+    label { font-size: 0.9rem; color: #c5d6ef; display: block; margin: 10px 0 5px; }
+
+    select, input[type="range"] { width: 100%; }
+    select {
+      background: var(--card2); border: 1px solid #3c557f;
+      color: var(--txt); border-radius: 9px; padding: 9px;
+    }
+
+    input[type="range"] { accent-color: #38bdf8; height: 26px; }
+
+    .seg {
+      display: inline-flex; border: 1px solid #3c557f; border-radius: 10px; overflow: hidden; margin-bottom: 6px;
+    }
+    .seg button {
+      background: transparent; color: #c5d6ef; border: 0; padding: 9px 16px; cursor: pointer; font-weight: 600;
+    }
+    .seg button.active { background: #0891b2; color: #fff; }
+
+    button.primary {
+      background: #0891b2; color: #fff; border: 0; border-radius: 10px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer;
+    }
+    button.primary:hover { background: #06b6d4; }
+
+    canvas {
+      width: 100%; background: #040a16;
+      border: 1px solid #2c4067; border-radius: 12px; display: block; margin-top: 8px;
+    }
+
+    .readout { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .metric {
+      background: #0c1530; border: 1px solid #2c4067; border-radius: 10px; padding: 10px;
+    }
+    .metric .k { font-size: 0.78rem; color: var(--muted); }
+    .metric .v { font-size: 1.15rem; font-weight: 700; color: #93e0ff; }
+
+    .formula {
+      background: #0c1530; border: 1px solid #2c4067; border-radius: 10px;
+      padding: 12px; margin-top: 8px; font-size: 1.05rem;
+    }
+
+    .hist-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 10px; }
+    .hist-card {
+      background: #0c1530; border: 1px solid #2c4067; border-radius: 12px; padding: 12px; cursor: pointer;
+      transition: transform .12s, border-color .12s;
+    }
+    .hist-card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+    .hist-card .year { color: var(--gold); font-weight: 700; }
+    .hist-card .who { font-size: 1.02rem; color: #cfe6ff; margin-top: 2px; }
+
+    .hist-detail {
+      margin-top: 12px; padding: 14px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(99,102,241,0.08));
+      border: 1px solid #2f4a78; min-height: 60px;
+    }
+
+    .quiz-item { background: #0c1530; border: 1px solid #2c4067; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .quiz-item label { display: block; margin: 6px 0; cursor: pointer; color: #dbe7f7; }
+    .result { margin-top: 10px; padding: 12px; border-radius: 10px; border: 1px dashed #4ea8de; background: #0c1530; }
+
+    .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+
+    .legend { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>⚡ Simulador Animado de Circuitos</h1>
+      <p>Aprenda <strong>corrente elétrica</strong> e <strong>associação de resistores</strong> vendo os elétrons se moverem em tempo real — com história da eletricidade.</p>
+      <div class="badges">
+        <span class="badge">Fluxo de elétrons animado</span>
+        <span class="badge">Série e Paralelo</span>
+        <span class="badge">Lâmpada interativa</span>
+        <span class="badge">Linha do tempo clicável</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1) O que é corrente elétrica?</h2>
+      <p>Corrente elétrica <strong>(I)</strong> é o movimento ordenado de cargas (elétrons) em um condutor. Quanto mais elétrons passam por segundo, maior a corrente.</p>
+      <div class="formula">
+        <strong>Lei de Ohm:&nbsp; V = R · I</strong> &nbsp;|&nbsp; <strong>I = V / R</strong><br>
+        <span class="muted">Potência: P = V · I = R · I²</span>
+      </div>
+      <p class="legend"><span class="dot" style="background:#fbbf24"></span>elétrons em movimento &nbsp; — &nbsp; a velocidade da animação cresce com a corrente.</p>
+    </div>
+
+    <div class="card">
+      <h2>2) Laboratório de circuitos</h2>
+      <div class="grid2">
+        <div>
+          <canvas id="sim" width="560" height="300"></canvas>
+          <div class="readout">
+            <div class="metric"><div class="k">Resistência equivalente</div><div class="v" id="mReq">—</div></div>
+            <div class="metric"><div class="k">Corrente total (I)</div><div class="v" id="mI">—</div></div>
+            <div class="metric"><div class="k">Potência total (P)</div><div class="v" id="mP">—</div></div>
+            <div class="metric"><div class="k">Brilho da lâmpada</div><div class="v" id="mBrilho">—</div></div>
+          </div>
+        </div>
+        <div>
+          <h3>Configuração</h3>
+          <div class="seg" id="segTipo">
+            <button data-tipo="serie" class="active">Série</button>
+            <button data-tipo="paralelo">Paralelo</button>
+          </div>
+
+          <label>Tensão da fonte: <strong><span id="vVal">12</span> V</strong></label>
+          <input id="v" type="range" min="1" max="48" step="1" value="12">
+
+          <label>R1: <strong><span id="r1Val">10</span> Ω</strong></label>
+          <input id="r1" type="range" min="1" max="100" step="1" value="10">
+
+          <label>R2: <strong><span id="r2Val">20</span> Ω</strong></label>
+          <input id="r2" type="range" min="1" max="100" step="1" value="20">
+
+          <label>R3: <strong><span id="r3Val">30</span> Ω</strong></label>
+          <input id="r3" type="range" min="1" max="100" step="1" value="30">
+
+          <div id="detalhe" class="result"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3) História da eletricidade <span class="muted" style="font-size:0.9rem">(clique nos cards)</span></h2>
+      <div class="hist-cards" id="histCards"></div>
+      <div class="hist-detail" id="histDetail">Clique em um cientista acima para ver sua contribuição e como ela aparece neste simulador.</div>
+    </div>
+
+    <div class="card">
+      <h2>4) Desafio: circuitos + história</h2>
+      <div id="quizBox"></div>
+      <button class="primary" id="btnQuiz">Corrigir desafio</button>
+      <div id="quizResult" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Estado ----------
+    const state = { tipo: "serie", V: 12, R1: 10, R2: 20, R3: 30 };
+
+    // ---------- Elementos ----------
+    const cv = document.getElementById("sim");
+    const ctx = cv.getContext("2d");
+    const els = {
+      vVal: document.getElementById("vVal"),
+      r1Val: document.getElementById("r1Val"),
+      r2Val: document.getElementById("r2Val"),
+      r3Val: document.getElementById("r3Val"),
+      mReq: document.getElementById("mReq"),
+      mI: document.getElementById("mI"),
+      mP: document.getElementById("mP"),
+      mBrilho: document.getElementById("mBrilho"),
+      detalhe: document.getElementById("detalhe"),
+    };
+
+    // ---------- Física ----------
+    function compute() {
+      const { V, R1, R2, R3, tipo } = state;
+      if (tipo === "serie") {
+        const Req = R1 + R2 + R3;
+        const I = V / Req;
+        return {
+          Req, I, P: V * I,
+          ramos: [
+            { r: R1, i: I, v: I * R1 },
+            { r: R2, i: I, v: I * R2 },
+            { r: R3, i: I, v: I * R3 },
+          ],
+        };
+      } else {
+        const Req = 1 / (1 / R1 + 1 / R2 + 1 / R3);
+        const i1 = V / R1, i2 = V / R2, i3 = V / R3;
+        const I = i1 + i2 + i3;
+        return {
+          Req, I, P: V * I,
+          ramos: [
+            { r: R1, i: i1, v: V },
+            { r: R2, i: i2, v: V },
+            { r: R3, i: i3, v: V },
+          ],
+        };
+      }
+    }
+
+    // ---------- Desenho do circuito ----------
+    function drawWire(x1, y1, x2, y2, color = "#7fa6d6") {
+      ctx.strokeStyle = color; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+
+    function drawResistor(cx, cy, label, vDrop) {
+      const w = 70, h = 26;
+      ctx.fillStyle = "#13203f";
+      ctx.strokeStyle = "#5b86c4"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.rect(cx - w/2, cy - h/2, w, h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#eaf1fb"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, cy - 1);
+      ctx.fillStyle = "#9fb1cc"; ctx.font = "11px Arial";
+      ctx.fillText(vDrop.toFixed(1) + " V", cx, cy + h/2 + 12);
+    }
+
+    function drawBattery(x, y) {
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.lineTo(x, y + 18); ctx.stroke();      // longa (+)
+      ctx.beginPath(); ctx.moveTo(x + 12, y - 10); ctx.lineTo(x + 12, y + 10); ctx.stroke(); // curta (-)
+      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
+      ctx.fillText(state.V + "V", x + 6, y - 26);
+    }
+
+    // lâmpada com brilho proporcional à potência
+    function drawLamp(x, y, brightness) {
+      const r = 16;
+      const glow = Math.min(1, brightness);
+      ctx.beginPath();
+      ctx.arc(x, y, r + 10 * glow, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(251,191,36,${0.06 + 0.30 * glow})`;
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${255},${220 + 30*glow},${120 + 120*glow},${0.35 + 0.6*glow})`;
+      ctx.fill();
+      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#0c1530"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("💡", x, y + 1);
+    }
+
+    // ---------- Animação dos elétrons ----------
+    let electrons = [];
+    function setupElectrons(data) {
+      electrons = [];
+      const speedBase = Math.min(2.6, 0.4 + data.I * 0.9); // velocidade ~ corrente
+      if (state.tipo === "serie") {
+        const path = seriePath();
+        const n = Math.max(8, Math.round(10 + data.I * 6));
+        for (let i = 0; i < n; i++) electrons.push({ t: i / n, path, speed: speedBase });
+      } else {
+        // três ramos: cada um com velocidade proporcional à sua corrente
+        const paths = paraleloPaths();
+        data.ramos.forEach((ramo, idx) => {
+          const sp = Math.min(3, 0.4 + ramo.i * 0.9);
+          const n = Math.max(5, Math.round(6 + ramo.i * 5));
+          for (let i = 0; i < n; i++) electrons.push({ t: i / n, path: paths[idx], speed: sp });
+        });
+      }
+    }
+
+    // caminhos (lista de pontos) para a animação
+    function seriePath() {
+      return [
+        {x:70,y:230},{x:70,y:90},{x:130,y:90},  // sobe e vai p/ lâmpada
+        {x:180,y:90},                            // lâmpada
+        {x:230,y:90},{x:280,y:90},               // R1
+        {x:330,y:90},{x:380,y:90},               // R2
+        {x:430,y:90},{x:490,y:90},               // R3
+        {x:490,y:230},{x:70,y:230}               // volta
+      ];
+    }
+
+    function paraleloPaths() {
+      const left = 90, right = 470;
+      const ys = [80, 140, 200];
+      return ys.map(y => ([
+        {x:left,y:240},{x:left,y:y},{x:right,y:y},{x:right,y:240},{x:left,y:240}
+      ]));
+    }
+
+    function pointOnPath(path, t) {
+      // t in [0,1) ao longo do perímetro do caminho
+      let total = 0;
+      const segs = [];
+      for (let i = 0; i < path.length - 1; i++) {
+        const dx = path[i+1].x - path[i].x, dy = path[i+1].y - path[i].y;
+        const len = Math.hypot(dx, dy);
+        segs.push(len); total += len;
+      }
+      let d = (t % 1) * total;
+      for (let i = 0; i < segs.length; i++) {
+        if (d <= segs[i]) {
+          const r = segs[i] === 0 ? 0 : d / segs[i];
+          return { x: path[i].x + (path[i+1].x - path[i].x) * r,
+                   y: path[i].y + (path[i+1].y - path[i].y) * r };
+        }
+        d -= segs[i];
+      }
+      return path[0];
+    }
+
+    let lastData = null;
+    function render() {
+      const data = lastData;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      if (state.tipo === "serie") {
+        // fios
+        drawWire(70, 230, 70, 90);
+        drawWire(70, 90, 150, 90);
+        drawLamp(180, 90, data.P / 40);
+        drawWire(210, 90, 230, 90);
+        drawResistor(255, 90, "R1", data.ramos[0].v);
+        drawWire(290, 90, 320, 90);
+        drawResistor(355, 90, "R2", data.ramos[1].v);
+        drawWire(390, 90, 420, 90);
+        drawResistor(455, 90, "R3", data.ramos[2].v);
+        drawWire(490, 90, 490, 230);
+        drawWire(490, 230, 70, 230);
+        drawBattery(70, 160);
+        ctx.fillStyle = "#9fb1cc"; ctx.font = "12px Arial"; ctx.textAlign = "center";
+        ctx.fillText("Série: mesma corrente em todo o circuito", 280, 270);
+      } else {
+        drawWire(90, 240, 90, 60);
+        drawWire(470, 240, 470, 60);
+        const ys = [80, 140, 200];
+        ["R1","R2","R3"].forEach((lab, idx) => {
+          const y = ys[idx];
+          drawWire(90, y, 200, y);
+          drawResistor(235, y, lab, data.ramos[idx].v);
+          drawWire(270, y, 470, y);
+          ctx.fillStyle = "#7fd0ff"; ctx.font = "11px Arial"; ctx.textAlign = "left";
+          ctx.fillText("I=" + data.ramos[idx].i.toFixed(2) + " A", 300, y - 16);
+        });
+        drawLamp(90, 50, data.P / 40);
+        drawBattery(470, 150);
+        ctx.fillStyle = "#9fb1cc"; ctx.font = "12px Arial"; ctx.textAlign = "center";
+        ctx.fillText("Paralelo: mesma tensão em cada ramo", 280, 280);
+      }
+
+      // elétrons
+      for (const e of electrons) {
+        e.t += e.speed * 0.0016;
+        const p = pointOnPath(e.path, e.t);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fill();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    // ---------- Atualização ----------
+    function update() {
+      els.vVal.textContent = state.V;
+      els.r1Val.textContent = state.R1;
+      els.r2Val.textContent = state.R2;
+      els.r3Val.textContent = state.R3;
+
+      const data = compute();
+      lastData = data;
+      setupElectrons(data);
+
+      els.mReq.textContent = data.Req.toFixed(2) + " Ω";
+      els.mI.textContent = data.I.toFixed(3) + " A";
+      els.mP.textContent = data.P.toFixed(2) + " W";
+      const brilhoPct = Math.min(100, Math.round((data.P / 40) * 100));
+      els.mBrilho.textContent = brilhoPct + " %";
+
+      const linhas = data.ramos.map((r, i) =>
+        `R${i+1}=${r.r}Ω → I=${r.i.toFixed(3)}A, V=${r.v.toFixed(2)}V`).join("<br>");
+      els.detalhe.innerHTML = `<strong>Detalhe por resistor</strong><br>${linhas}`;
+    }
+
+    // ---------- Controles ----------
+    document.querySelectorAll("#segTipo button").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#segTipo button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.tipo = b.dataset.tipo;
+        update();
+      });
+    });
+
+    function bindRange(id, key) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state[key] = Number(e.target.value);
+        update();
+      });
+    }
+    bindRange("v", "V");
+    bindRange("r1", "R1");
+    bindRange("r2", "R2");
+    bindRange("r3", "R3");
+
+    // ---------- História ----------
+    const historia = [
+      { year: "1800", who: "Alessandro Volta", txt: "Inventou a pilha elétrica, a primeira fonte estável de corrente contínua. É a 'fonte de tensão' que você ajusta no simulador." },
+      { year: "1820", who: "H. C. Oersted", txt: "Descobriu que a corrente elétrica cria campo magnético, unindo eletricidade e magnetismo." },
+      { year: "1827", who: "Georg Ohm", txt: "Formulou a Lei de Ohm (V = R·I), que o simulador usa para calcular corrente e tensão em cada resistor." },
+      { year: "1831", who: "Michael Faraday", txt: "Descobriu a indução eletromagnética, base de geradores e transformadores que produzem a eletricidade que usamos." },
+      { year: "1845", who: "G. Kirchhoff", txt: "Criou as Leis de Kirchhoff, que explicam como corrente se divide no paralelo e como as tensões somam na série." },
+      { year: "1888", who: "Nikola Tesla", txt: "Desenvolveu sistemas de corrente alternada (CA) para transmitir energia a longas distâncias com eficiência." },
+    ];
+
+    const histCards = document.getElementById("histCards");
+    const histDetail = document.getElementById("histDetail");
+    historia.forEach(h => {
+      const card = document.createElement("div");
+      card.className = "hist-card";
+      card.innerHTML = `<div class="year">${h.year}</div><div class="who">${h.who}</div>`;
+      card.addEventListener("click", () => {
+        histDetail.innerHTML = `<strong>${h.who} (${h.year})</strong><br>${h.txt}`;
+      });
+      histCards.appendChild(card);
+    });
+
+    // ---------- Quiz ----------
+    const perguntas = [
+      { q: "Na associação em SÉRIE, a corrente que passa em cada resistor é:",
+        opts: ["A mesma em todos", "Maior no menor resistor"], correct: 0 },
+      { q: "Na associação em PARALELO, a tensão em cada ramo (ideal) é:",
+        opts: ["Igual à da fonte", "Dividida entre os ramos"], correct: 0 },
+      { q: "Quem formulou a relação V = R · I?",
+        opts: ["Nikola Tesla", "Georg Ohm"], correct: 1 },
+      { q: "Quem inventou a pilha, primeira fonte de corrente contínua?",
+        opts: ["Alessandro Volta", "Michael Faraday"], correct: 0 },
+    ];
+
+    const quizBox = document.getElementById("quizBox");
+    perguntas.forEach((p, i) => {
+      const div = document.createElement("div");
+      div.className = "quiz-item";
+      let html = `<p><strong>${i+1}.</strong> ${p.q}</p>`;
+      p.opts.forEach((o, j) => {
+        html += `<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`;
+      });
+      div.innerHTML = html;
+      quizBox.appendChild(div);
+    });
+
+    document.getElementById("btnQuiz").addEventListener("click", () => {
+      let acertos = 0;
+      perguntas.forEach((p, i) => {
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (checked && Number(checked.value) === p.correct) acertos++;
+      });
+      const total = perguntas.length;
+      const pct = Math.round((acertos / total) * 100);
+      const classe = pct >= 75 ? "ok" : (pct >= 50 ? "warn" : "bad");
+      const msg = pct === 100 ? "Excelente! Domínio total. 🎉"
+                : pct >= 50 ? "Bom! Revise os erros e tente de novo."
+                : "Releia os conceitos e a linha do tempo.";
+      document.getElementById("quizResult").innerHTML =
+        `<strong>Resultado:</strong> <span class="${classe}">${acertos}/${total} (${pct}%)</span><br><span class="muted">${msg}</span>`;
+    });
+
+    // ---------- Início ----------
+    update();
+    render();
+  </script>
+</body>
+</html>
